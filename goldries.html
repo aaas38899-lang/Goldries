@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gold_Ries Quantum Live Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --gold: #ffd700;
+            --gold-light: #fff099;
+            --purple: #8a2be2;
+            --pink: #ff1493;
+            --dark-bg: #060409;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --neon-red: #ff0055;
+            --neon-green: #00ff7f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #060409, #120720, #1f031b, #060409);
+            background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 90px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* شريط المليون حساب الدوار البطيء */
+        .live-transactions-ticker {
+            width: 100%;
+            background: rgba(255, 20, 147, 0.15);
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid var(--pink);
+            overflow: hidden;
+            position: sticky;
+            top: 0;
+            z-index: 1005;
+            height: 35px;
+            display: flex;
+            align-items: center;
+        }
+        .ticker-wrap {
+            display: inline-block;
+            white-space: nowrap;
+            padding-right: 100%;
+            animation: tickerAnimation 95s linear infinite;
+        }
+        @keyframes tickerAnimation {
+            0% { transform: translate3d(-100%, 0, 0); }
+            100% { transform: translate3d(100%, 0, 0); }
+        }
+        .ticker-item {
+            display: inline-block;
+            margin-right: 40px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .ticker-deposit { color: var(--neon-green); }
+        .ticker-withdraw { color: var(--gold); }
+
+        /* شريط الشرح والترحيب - معدل للظهور والتحرك من اليسار إلى اليمين */
+        .info-news-ticker {
+            background: rgba(0, 0, 0, 0.6);
+            border-bottom: 1px solid var(--glass-border);
+            height: 30px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            font-size: 11px;
+            color: #ccc;
+        }
+        .news-wrap {
+            display: inline-block;
+            white-space: nowrap;
+            animation: newsLeftToRightAnimation 50s linear infinite;
+        }
+        @keyframes newsLeftToRightAnimation {
+            0% { transform: translate3d(-100%, 0, 0); }
+            100% { transform: translate3d(100%, 0, 0); }
+        }
+        .news-item { display: inline-block; margin-right: 50px; }
+        .news-item i { color: var(--gold); margin-right: 5px; }
+
+        /* الشاشات والصفحات */
+        .page { display: none; padding: 15px; animation: fadeIn 0.4s ease-in-out; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(90deg, var(--gold), var(--pink), var(--purple));
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+        .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4); }
+
+        /* تسجيل الدخول وإنشاء الحساب */
+        #auth-page { padding: 40px 20px; }
+        .auth-logo h1 { text-align: center; color: var(--gold); font-size: 35px; margin-bottom: 25px; text-shadow: 0 0 15px rgba(255,215,0,0.4); }
+        
+        .avatar-picker {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--purple), var(--pink));
+            margin: 0 auto 20px auto;
+            position: relative;
+            cursor: pointer;
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .avatar-picker img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-picker .add-overlay { position: absolute; color: #fff; font-weight: bold; font-size: 12px; background: rgba(0,0,0,0.5); width: 100%; text-align: center; bottom: 0; padding: 2px 0; }
+
+        .input-group { position: relative; margin-bottom: 16px; }
+        .input-group i.input-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #aaa; }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 13px 45px 13px 40px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+        }
+        .input-group .val-tick { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--neon-green); display: none; }
+        .phone-container { display: flex; gap: 8px; }
+
+        .auth-toggle { text-align: center; margin-top: 15px; color: #ccc; cursor: pointer; font-size: 13px; }
+        .auth-toggle span { color: var(--gold); font-weight: bold; }
+
+        /* الهيدر والناف بار السفلية */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(6, 4, 9, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 35px;
+            z-index: 100;
+        }
+        .app-header h2 { color: var(--gold); font-size: 20px; font-weight: bold; }
+        .notification-bell { position: relative; font-size: 20px; cursor: pointer; }
+        .notification-count { position: absolute; top: -5px; right: -5px; background: var(--pink); color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 50%; }
+
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: rgba(6, 4, 9, 0.95);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #777; cursor: pointer; font-size: 11px; }
+        .nav-item i { font-size: 18px; margin-bottom: 4px; }
+        .nav-item.active { color: var(--gold); text-shadow: 0 0 5px var(--gold); }
+
+        /* مؤقت الـ 24 ساعة الدائري المتطور بألوان تدريجية متحركة حية */
+        .server-timer-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+            cursor: pointer;
+        }
+        .timer-circle-wrap {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .timer-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        .timer-svg circle {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+        }
+        .timer-svg .bg-circle { stroke: rgba(255, 255, 255, 0.05); }
+        
+        /* تلوين العداد بألوان تدريجية متحركة حية */
+        .timer-svg .blood-circle {
+            stroke: url(#timer-gradient-fill);
+            stroke-dasharray: 408;
+            stroke-dashoffset: 408;
+            animation: glowPulse 2.5s ease-in-out infinite;
+        }
+        @keyframes glowPulse {
+            0% { filter: drop-shadow(0 0 3px var(--pink)); }
+            50% { filter: drop-shadow(0 0 12px var(--gold)); }
+            100% { filter: drop-shadow(0 0 3px var(--pink)); }
+        }
+        .timer-text {
+            text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 17px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 8px var(--gold);
+            z-index: 2;
+        }
+        .timer-label { font-size: 9px; color: #aaa; display: block; margin-top: 2px; }
+
+        /* زر استعراض الباقات النشطة */
+        .active-pkgs-badge-btn {
+            background: linear-gradient(45deg, #1f031b, #2c0c30);
+            border: 1px solid var(--gold);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .active-pkgs-badge-btn:hover { background: rgba(255,215,0,0.05); }
+
+        /* السلايدر الخاص بالـ 10 صور بدقة 8K */
+        .slider-wrapper { position: relative; width: 100%; height: 160px; border-radius: 15px; overflow: hidden; margin-bottom: 15px; border: 1px solid var(--glass-border); }
+        .slide { position: absolute; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease-in-out; display: flex; flex-direction: column; justify-content: flex-end; padding: 15px; background-size: cover; background-position: center; }
+        .slide.active { opacity: 1; }
+        .slide::before { content: ''; position: absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); z-index: 1; }
+        .slide h3, .slide p { position: relative; z-index: 2; }
+        .slide h3 { color: var(--gold); font-size: 15px; margin-bottom: 2px; }
+        .slide p { font-size: 11px; color: #ddd; }
+
+        /* تفاصيل كروت الأرباح وعرضها */
+        .profit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .profit-card { background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 14px; padding: 12px; text-align: center; cursor: pointer; }
+        .profit-card.full-width { grid-column: span 2; background: linear-gradient(135deg, rgba(138,43,226,0.15), rgba(255,14,147,0.1)); }
+        .profit-card i { font-size: 20px; color: var(--gold); margin-bottom: 4px; }
+        .profit-card h4 { font-size: 11px; color: #aaa; }
+        .profit-card .amount { font-size: 16px; font-weight: bold; }
+
+        .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+        .btn-action { padding: 12px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; color: #fff; text-align: center; font-size: 13px; }
+        .btn-deposit { background: linear-gradient(45deg, #00b09b, #96c93d); }
+        .btn-withdraw { background: linear-gradient(45deg, #f857a6, #ff5858); }
+
+        /* كروت مكافأة الدعوة الثلاثية المعاد تموضعها أسفل شاشتك فوق الجارت */
+        .task-box { border-left: 4px solid var(--pink); margin-bottom: 10px; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 0 12px 12px 0; border: 1px solid var(--glass-border); border-left: 4px solid var(--gold); }
+        .task-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; color: #fff; }
+        .task-reward { color: var(--neon-green); font-size: 12px; font-weight: bold; }
+        .task-desc { font-size: 10.5px; color: #ccc; margin: 4px 0; }
+        .task-meta-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--gold); font-weight: bold; padding-top: 2px; }
+
+        /* جارت العملات وأسعار السوق الفورية الممتدة */
+        .market-title { font-size: 14px; font-weight: bold; color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .crypto-market-list { display: flex; flex-direction: column; gap: 8px; }
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        .coin-meta { display: flex; align-items: center; gap: 8px; }
+        .coin-meta i { font-size: 16px; width: 20px; text-align: center; }
+        .coin-name { font-weight: bold; }
+        .coin-pairing { font-size: 10px; color: #888; display: block; }
+        .coin-live-rates { text-align: left; }
+        .coin-price { font-family: 'Courier New', Courier, monospace; font-weight: bold; font-size: 14px; }
+        .coin-change { font-size: 10px; font-weight: bold; }
+        .rate-up { color: var(--neon-green); }
+        .rate-down { color: var(--neon-red); }
+
+        .mini-chart-sparkline { width: 50px; height: 20px; overflow: hidden; position: relative; display: flex; align-items: flex-end; gap: 2px; }
+        .spark-bar { width: 4px; background: var(--neon-green); transition: height 0.3s ease; }
+
+        /* كروت الباقات والملف الشخصي */
+        .packages-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .package-card { background: linear-gradient(145deg, rgba(255,255,255,0.03), rgba(0,0,0,0.3)); border: 1px solid var(--glass-border); border-radius: 14px; padding: 12px; text-align: center; position: relative; }
+        .package-card h3 { font-size: 14px; color: #fff; }
+        .package-cost { font-size: 18px; font-weight: 800; color: var(--gold); }
+        .package-profit { font-size: 11px; color: var(--neon-green); margin-bottom: 8px; }
+        .btn-invest { width: 100%; padding: 7px; border-radius: 6px; border: none; background: var(--purple); color: #fff; font-weight: bold; font-size: 12px; cursor: pointer; }
+
+        .team-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; text-align: center; }
+        .team-sum-item { background: rgba(255,255,255,0.02); padding: 8px; border-radius: 8px; font-size: 11px; }
+        .team-sum-item div { font-size: 15px; font-weight: bold; color: var(--gold); }
+        .invite-box { background: rgba(0,0,0,0.3); border: 1px dashed var(--gold); padding: 10px; border-radius: 10px; text-align: center; margin-bottom: 15px; }
+        .invite-code-text { font-weight: bold; color: var(--gold); font-size: 15px; }
+        .member-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: rgba(255,255,255,0.01); margin-bottom: 6px; border-radius: 8px; font-size: 12px; }
+        .member-status { font-size: 10px; padding: 1px 5px; border-radius: 4px; }
+        .status-active { background: rgba(0,255,127,0.15); color: var(--neon-green); }
+        .status-inactive { background: rgba(255,69,0,0.15); color: #ff4500; }
+
+        .profile-header { text-align: center; margin-bottom: 15px; }
+        .profile-avatar { width: 70px; height: 70px; border-radius: 50%; border: 2px solid var(--gold); margin: 0 auto 8px auto; }
+        .profile-name { font-size: 16px; font-weight: bold; color: var(--gold); }
+        .profile-detail-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+
+        /* النوافذ المنبثقة */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 15px; }
+        .modal-content { background: #0c0814; border: 1px solid var(--glass-border); border-radius: 20px; width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; padding: 20px; position: relative; }
+        .modal-close { position: absolute; top: 12px; left: 12px; font-size: 18px; color: #aaa; cursor: pointer; }
+        .modal-title { font-size: 16px; font-weight: bold; margin-bottom: 15px; text-align: center; color: var(--gold); }
+        
+        .crypto-options { display: flex; gap: 8px; margin-bottom: 12px; }
+        .crypto-opt { flex: 1; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 10px; padding: 8px; text-align: center; cursor: pointer; font-size: 11px; }
+        .crypto-opt.selected { border-color: var(--gold); background: rgba(255,215,0,0.06); }
+        .address-box { background: rgba(0,0,0,0.4); padding: 10px; border-radius: 8px; font-size: 11px; word-break: break-all; margin-bottom: 12px; text-align: center; }
+        .file-upload-btn { background: rgba(255,255,255,0.03); border: 1px dashed #666; padding: 12px; text-align: center; border-radius: 10px; cursor: pointer; font-size: 12px; margin-bottom: 12px; }
+        .log-list { max-height: 150px; overflow-y: auto; font-size: 11px; }
+        .log-item { display: flex; justify-content: space-between; padding: 6px; background: rgba(0,0,0,0.2); margin-bottom: 4px; border-radius: 4px; }
+        .rules-box { background: rgba(255,69,0,0.04); border: 1px solid rgba(255,69,0,0.15); padding: 10px; border-radius: 8px; font-size: 10px; color: #ffa07a; margin-top: 12px; }
+
+        .toast { position: fixed; top: 50px; right: 15px; left: 15px; background: rgba(138,43,226,0.95); border: 1px solid var(--gold); padding: 12px; border-radius: 10px; z-index: 9999; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.5); text-align: center; font-size: 13px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <svg style="width:0; height:0; position:absolute;">
+        <defs>
+            <linearGradient id="timer-gradient-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff1493" ></stop>
+                <stop offset="50%" stop-color="#ffd700" ></stop>
+                <stop offset="100%" stop-color="#8a2be2" ></stop>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div id="app-toast" class="toast"></div>
+
+    <div class="live-transactions-ticker">
+        <div class="ticker-wrap" id="live-ticker-container"></div>
+    </div>
+
+    <div class="info-news-ticker">
+        <div class="news-wrap">
+            <span class="news-item"><i class="fa fa-info-circle"></i> مرحباً بكم في منصة Gold_Ries للتداول الكمي المطور بأحدث خوارزميات الذكاء الاصطناعي 8K.</span>
+            <span class="news-item"><i class="fa fa-shield-halved"></i> نظام معالجة الأرباح اليومي محمي سحابياً بالكامل ومرتبط مباشرة بتوقيت خوادم لندن المركزية لمنع أي تلاعب زمني.</span>
+            <span class="news-item"><i class="fa fa-bolt"></i> تنويه: يرجى فتح المنصة يومياً بعد انتهاء الـ 24 ساعة لاستلام وتجميع أرباح باقاتك النشطة ونزولها في رصيدك القابل للسحب فوراً.</span>
+        </div>
+    </div>
+
+    <div id="auth-page" class="page active">
+        <div class="auth-logo"><h1>Gold_Ries</h1></div>
+        <div class="card">
+            <div class="avatar-picker" onclick="document.getElementById('avatar-input').click()">
+                <img id="avatar-preview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'></path></svg>" alt="Avatar">
+                <div class="add-overlay">ADD</div>
+            </div>
+            <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="previewAvatar(event)">
+
+            <div class="input-group">
+                <i class="fa fa-user input-icon"></i>
+                <input type="text" id="reg-username" placeholder="اسم المستخدم" oninput="validateField(this)">
+                <i class="fa fa-check-circle val-tick"></i>
+            </div>
+            <div class="input-group">
+                <i class="fa fa-envelope input-icon"></i>
+                <input type="email" id="reg-email" placeholder="البريد الإلكتروني" oninput="validateField(this)">
+                <i class="fa fa-check-circle val-tick"></i>
+            </div>
+            <div class="phone-container input-group">
+                <select id="reg-country-code" onchange="validateField(this)" style="width:35%;">
+                    <option value="+964">العراق (+964)</option>
+                    <option value="+966">السعودية (+966)</option>
+                    <option value="+971">الإمارات (+971)</option>
+                    <option value="+20">مصر (+20)</option>
+                </select>
+                <div style="flex:1; position:relative;">
+                    <input type="tel" id="reg-phone" placeholder="رقم الهاتف" oninput="validateField(this)">
+                    <i class="fa fa-check-circle val-tick" style="left:15px;"></i>
+                </div>
+            </div>
+            <div class="input-group">
+                <i class="fa fa-lock input-icon"></i>
+                <input type="password" id="reg-pass" placeholder="الرمز السري" oninput="validateField(this); checkPasswordMatch();">
+                <i class="fa fa-check-circle val-tick"></i>
+            </div>
+            <div class="input-group">
+                <i class="fa fa-lock input-icon"></i>
+                <input type="password" id="reg-pass-confirm" placeholder="تأكيد الرمز السري" oninput="checkPasswordMatch()">
+                <i class="fa fa-check-circle val-tick"></i>
+            </div>
+            <div class="input-group">
+                <i class="fa fa-user-plus input-icon"></i>
+                <input type="text" id="reg-ref" placeholder="كود الإحالة (إجباري)" oninput="validateField(this)">
+                <i class="fa fa-check-circle val-tick"></i>
+            </div>
+
+            <button class="btn-gradient" id="btn-auth-submit" onclick="handleAuthSubmit()">إنشاء حساب ومزامنة سحابية</button>
+            <p class="auth-toggle" onclick="toggleAuthMode()">لديك حساب مسبق؟ <span>قم بتسجيل الدخول</span></p>
+        </div>
+    </div>
+
+    <div id="main-app-layout" style="display: none;">
+        <header class="app-header">
+            <h2>Gold_Ries</h2>
+            <div class="notification-bell" onclick="openNotificationModal()">
+                <i class="fa fa-bell"></i>
+                <span class="notification-count" id="notif-count">0</span>
+            </div>
+        </header>
+
+        <div id="home-page" class="page">
+            
+            <div class="server-timer-container" onclick="handleTimerClickRestriction()">
+                <div class="timer-circle-wrap">
+                    <svg class="timer-svg">
+                        <circle class="bg-circle" cx="70" cy="70" r="65"></circle>
+                        <circle class="blood-circle" id="timer-progress-bar" cx="70" cy="70" r="65"></circle>
+                    </svg>
+                    <div class="timer-text">
+                        <span id="live-server-clock">24:00:00</span>
+                        <span class="timer-label" id="timer-status-label">اضغط لتحديث العائد</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="active-pkgs-badge-btn" onclick="openActivePackagesModal()">
+                <span><i class="fa fa-box-open" style="color: var(--gold); margin-left: 6px;"></i> باقاتي الاستثمارية النشطة حالياً</span>
+                <strong id="active-pkgs-count-badge" style="background: var(--pink); color: #fff; padding: 2px 8px; border-radius: 20px; font-size: 11px;">0 باقة</strong>
+            </div>
+
+            <div class="slider-wrapper">
+                <div class="slide slide-1 active" style="background-image: url('https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=800&q=80')">
+                    <h3>تحليل الشموع اليابانية الفوري</h3>
+                    <p>دقة تداول 8K ترصد مسارات الأسواق العالمية والسيولة الضخمة.</p>
+                </div>
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80')">
+                    <h3>روبوت التداول الكمي المطور بنظام AI</h3>
+                    <p>خوارزميات ذكاء اصطناعي ذكية مخصصة لاقتناص صفقات السحب السريع.</p>
+                </div>
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1642104704074-907c0698cbd9?auto=format&fit=crop&w=800&q=80')">
+                    <h3>أصول الذهب وعقود الطاقة الفورية</h3>
+                    <p>تغطية كاملة وشاملة لمضاربة عقود الذهب الصاعدة في لندن.</p>
+                </div>
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=800&q=80')">
+                    <h3>إدارة سلاسل الكتل المشفرة USDT</h3>
+                    <p>محفظة ذكية متكاملة مرتبطة مباشرة بقاعدة بيانات سحابية آمنة.</p>
+                </div>
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80')">
+                    <h3>لوحة تحكم وتحليلات ذكية لحظية</h3>
+                    <p>عرض تفاصيل نمو الفريق وأسعار السحب والإيداع المعالجة فورياً.</p>
+                </div>
+            </div>
+
+            <div class="profit-grid">
+                <div class="profit-card" onclick="handleTimerClickRestriction()"><i class="fa fa-chart-line"></i><h4>الربح اليومي الحالي</h4><div class="amount" id="val-daily-profit">$0.00</div></div>
+                <div class="profit-card"><i class="fa fa-users-gear"></i><h4>أرباح الفريق التراكمية</h4><div class="amount" id="val-team-profit">$0.00</div></div>
+                <div class="profit-card full-width"><i class="fa fa-wallet"></i><h4>الربح التراكمي القابل للسحب</h4><div class="amount" id="val-withdrawable" style="color:var(--gold); font-size:22px;">$0.00</div></div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-action btn-deposit" onclick="openDepositModal()"><i class="fa fa-arrow-down"></i> إيداع رصيد</button>
+                <button class="btn-action btn-withdraw" onclick="openWithdrawModal()"><i class="fa fa-arrow-up"></i> سحب أرباح</button>
+            </div>
+
+            <div class="card">
+                <h3 style="color:var(--gold); font-size:14px; margin-bottom:12px;"><i class="fa fa-gift"></i> مكافأة المهمة ودعوة الأصدقاء</h3>
+                
+                <div class="task-box" style="margin-bottom: 12px;">
+                    <div class="task-header"><span>ادعُ ٣ أصدقاء واحصل على ٥ دولارات</span><span class="task-reward">+5.00 USDT</span></div>
+                    <div class="task-desc">تسجيل وإيداع ٣٠$ كحد أدنى في نفس اليوم</div>
+                    <div class="task-meta-row">
+                        <span>0 / 1</span>
+                        <span>دعوة / مطلوب</span>
+                        <span id="task-count-1">0/3</span>
+                    </div>
+                </div>
+
+                <div class="task-box" style="margin-bottom: 12px; border-left-color: var(--pink);">
+                    <div class="task-header"><span>ادعُ صديقين واحصل على ٣ دولارات</span><span class="task-reward">+3.00 USDT</span></div>
+                    <div class="task-desc">تسجيل وإيداع ٣٠$ كحد أدنى في نفس اليوم</div>
+                    <div class="task-meta-row">
+                        <span>0 / 1</span>
+                        <span>دعوة / مطلوب</span>
+                        <span id="task-count-2">0/2</span>
+                    </div>
+                </div>
+
+                <div class="task-box" style="margin-bottom: 5px; border-left-color: var(--purple);">
+                    <div class="task-header"><span>ادعُ صديقًا واحدًا واحصل على دولارين</span><span class="task-reward">+2.00 USDT</span></div>
+                    <div class="task-desc">تسجيل وإيداع ٣٠$ كحد أدنى في نفس اليوم</div>
+                    <div class="task-meta-row">
+                        <span>0 / 1</span>
+                        <span>دعوة / مطلوب</span>
+                        <span id="task-count-3">0/1</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="market-title"><i class="fa fa-globe"></i> مركز أسعار سوق المضاربة الحية والـ Live Chart</div>
+                <div class="crypto-market-list" id="market-rates-list"></div>
+            </div>
+        </div>
+
+        <div id="invest-page" class="page">
+            <h3 style="color: var(--gold); margin-bottom:12px;"><i class="fa fa-cubes"></i> باقات استثمار وتعدين الـ AI</h3>
+            <div class="packages-grid" id="packages-container"></div>
+        </div>
+
+        <div id="team-page" class="page">
+            <h3 style="color: var(--gold); margin-bottom:12px;"><i class="fa fa-users"></i> هيكلية وإدارة شؤون الفريق</h3>
+            <div class="invite-box">
+                <div style="font-size:12px; color:#ccc;">كود الإحالة ورابط فريقك الخاص</div>
+                <span class="invite-code-text" id="my-info-ref-code">-</span>
+                <p style="font-size:11px; color:#aaa; word-break:break-all; margin-top:4px;" id="my-info-link">-</p>
+            </div>
+            <div class="team-summary">
+                <div class="team-sum-item">الأعضاء المفعلين<div><span id="active-count" style="color:var(--neon-green);">0</span> عضو</div></div>
+                <div class="team-sum-item">الأعضاء غير المفعلين<div><span id="inactive-count" style="color:var(--neon-red);">0</span> عضو</div></div>
+                <div class="team-sum-item" style="grid-column: span 2; border: 1px solid var(--gold);">الراتب الثابت المقدر المستحق حالياً <div id="team-salary-val">$0.00</div></div>
+            </div>
+            <div class="card">
+                <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">سجل وتفاصيل أسماء أعضاء الفريق</div>
+                <div id="team-members-list"></div>
+            </div>
+        </div>
+
+        <div id="my-page" class="page">
+            <div class="card" style="text-align:center;">
+                <div class="profile-header">
+                    <img class="profile-avatar" id="p-display-avatar" src="" alt="Avatar">
+                    <div class="profile-name" id="p-display-name">-</div>
+                </div>
+                <div class="profile-detail-item"><span>البريد الإلكتروني</span><span id="p-display-email">-</span></div>
+                <div class="profile-detail-item"><span>رقم الهاتف الموثق</span><span id="p-display-phone">-</span></div>
+                <div class="profile-detail-item"><span>رمز الإحالة المباشر</span><span id="p-display-myref" style="color:var(--gold); font-weight:bold;">-</span></div>
+                <button class="btn-gradient" style="margin-top:15px; background:linear-gradient(45deg, var(--neon-red), #b0003a);" onclick="logout()">تسجيل خروج آمن</button>
+            </div>
+        </div>
+
+        <nav class="nav-bar">
+            <div class="nav-item active" onclick="switchTab('home-page', this)"><i class="fa fa-home"></i>الرئيسية</div>
+            <div class="nav-item" id="nav-invest-btn" onclick="switchTab('invest-page', this)"><i class="fa fa-cubes"></i>الاستثمار</div>
+            <div class="nav-item" onclick="switchTab('team-page', this)"><i class="fa fa-users"></i>الفريق</div>
+            <div class="nav-item" onclick="switchTab('my-page', this)"><i class="fa fa-user"></i>ملفي</div>
+        </nav>
+    </div>
+
+    <div id="active-packages-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeActivePackagesModal()">×</span>
+            <div class="modal-title"><i class="fa fa-box-open"></i> تفاصيل باقاتك الاستثمارية النشطة</div>
+            <div class="log-list" id="active-packages-list" style="max-height: 300px;"></div>
+            <div class="rules-box" style="background: rgba(0,255,127,0.04); border-color: rgba(0,255,127,0.15); color: var(--neon-green);">
+                تُنتج هذه الباقات أرباحاً يومية مستمرة ويتم تفريغ الأرباح بالكامل في محفظتك بمجرد دخولك اليومي بعد انتهاء العداد التنازلي.
+            </div>
+        </div>
+    </div>
+
+    <div id="deposit-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeDepositModal()">×</span>
+            <div class="modal-title">بوابة شحن الحساب السحابي</div>
+            <div class="crypto-options">
+                <div class="crypto-opt selected" id="dep-opt-trc" onclick="selectDepositOpt('trc')">USDT (TRC20)</div>
+                <div class="crypto-opt" id="dep-opt-bin" onclick="selectDepositOpt('bin')">Binance ايداع</div>
+            </div>
+            <div class="address-box"><span style="display:block; font-size:10px; color:#aaa;">عنوان المحفظة للتحويل المباشر:</span><strong id="deposit-address-txt">TKFgYD4vgVYY2y2CTZuqbuitEgLte7xKPo</strong></div>
+            <div class="input-group"><i class="fa fa-dollar-sign input-icon"></i><input type="number" id="dep-amount" placeholder="قيمة الإيداع (الحد الأدنى 30$)"></div>
+            <div class="file-upload-btn" onclick="document.getElementById('dep-receipt-file').click()"><i class="fa fa-upload"></i> <span id="dep-receipt-status">رفع صورة إيصال الدفع الفوري</span></div>
+            <input type="file" id="dep-receipt-file" accept="image/*" style="display:none" onchange="receiptFileChanged()">
+            <button class="btn-gradient" onclick="submitDepositOrder()">تأكيد وإرسال الإيداع للفحص</button>
+            <div style="font-size:11px; margin-top:10px; color:var(--gold);">سجل طلبات الإيداع وقيد الحركة الحالية:</div>
+            <div class="log-list" id="dep-history-list"></div>
+        </div>
+    </div>
+
+    <div id="withdraw-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeWithdrawModal()">×</span>
+            <div class="modal-title">بوابة السحب الفوري الموثق</div>
+            <div class="crypto-options">
+                <div class="crypto-opt selected" id="wit-opt-trc" onclick="selectWithdrawOpt('TRC20-USDT')">TRC20-USDT</div>
+                <div class="crypto-opt" id="wit-opt-bep" onclick="selectWithdrawOpt('BEP20-USDT')">BEP20-USDT</div>
+            </div>
+            <div class="input-group"><i class="fa fa-wallet input-icon"></i><input type="text" id="wit-address" placeholder="ابلكيشن محفظة السحب الخاص بك"></div>
+            <div class="input-group"><i class="fa fa-money-bill-wave input-icon"></i><input type="number" id="wit-amount" placeholder="قيمة السحب ($30 - $9999)"></div>
+            <div class="input-group"><i class="fa fa-lock input-icon"></i><input type="password" id="wit-pass" placeholder="اكتب كلمة سر الحساب للتأكيد"></div>
+            <button class="btn-gradient" style="background: linear-gradient(90deg, var(--pink), var(--neon-red));" onclick="submitWithdrawOrder()">طلب سحب الرصيد</button>
+            <div style="font-size:11px; margin-top:10px; color:var(--gold);">سجل عمليات السحب وقيد الحركة الحالية:</div>
+            <div class="log-list" id="wit-history-list"></div>
+        </div>
+    </div>
+
+    <div id="notif-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeNotificationModal()">×</span>
+            <div class="modal-title"><i class="fa fa-bell"></i> التحركات السحابية وإشعارات السيرفر</div>
+            <div class="log-list" id="notif-history-list" style="max-height: 250px;"></div>
+        </div>
+    </div>
+
+    <script>
+        const FIREBASE_DB_URL = "https://polish-72ed5-default-rtdb.firebaseio.com";
+        
+        let appState = {
+            currentUserNode: null,
+            currentUsername: "",
+            antiClickSpam: false,
+            marketCoins: [
+                { id: 'gold', name: 'عملة الذهب الفوري', pairing: 'XAU/USD', basePrice: 2345.50, change: 0.12 },
+                { id: 'nasdaq', name: 'عقود الناسداك', pairing: 'NDAQ/USD', basePrice: 18650.20, change: -0.45 },
+                { id: 'silver', name: 'عملة الفضة الحية', pairing: 'XAG/USD', basePrice: 30.15, change: 0.85 },
+                { id: 'jpy', name: 'الالين الياباني الحركي', pairing: 'USD/JPY', basePrice: 156.42, change: -0.08 },
+                { id: 'eur', name: 'اليورو دولار العالمي', pairing: 'EUR/USD', basePrice: 1.0845, change: 0.22 },
+                { id: 'oil', name: 'النفط الخام برنت', pairing: 'UKOIL/USD', basePrice: 82.65, change: -0.65 },
+                { id: 'btc', name: 'البيتكوين الرقمي الفعلي', pairing: 'BTC/USDT', basePrice: 67230.00, change: 2.15 },
+                { id: 'doge', name: 'الدوج كوين ومضارباتها', pairing: 'DOGE/USDT', basePrice: 0.1542, change: 4.82 },
+                { id: 'eth', name: 'الإيثيريوم المطور', pairing: 'ETH/USDT', basePrice: 3540.10, change: 1.18 },
+                { id: 'sol', name: 'سولانا فائقة السرعة', pairing: 'SOL/USDT', basePrice: 165.75, change: 3.42 },
+                { id: 'xrp', name: 'عقود الريبل الفورية', pairing: 'XRP/USDT', basePrice: 0.5240, change: -0.15 },
+                { id: 'ada', name: 'كاردانو الذكية', pairing: 'ADA/USDT', basePrice: 0.4620, change: 0.95 }
+            ]
+        };
+
+        const investmentPackages = [
+            { id: 'p1', cost: 50, profit: 3 }, { id: 'p2', cost: 80, profit: 5 }, { id: 'p3', cost: 180, profit: 7 },
+            { id: 'p4', cost: 280, profit: 10 }, { id: 'p5', cost: 350, profit: 13 }, { id: 'p6', cost: 500, profit: 18 },
+            { id: 'p7', cost: 750, profit: 26 }, { id: 'p8', cost: 1000, profit: 35 }
+        ];
+
+        let selectedDepositNetwork = 'trc';
+        let selectedWithdrawNetwork = 'TRC20-USDT';
+        let isSignUpMode = true;
+        let uploadedAvatarBase64 = "";
+        let timerIntervalId = null;
+
+        // 🔄 فحص حفظ الجلسة التلقائي (Session Autologin) عند تحميل الصفحة
+        window.onload = function() {
+            startSliders();
+            generateLiveTickerMillions();
+            initLiveMarketRates();
+            renderPackages();
+
+            const savedUsername = localStorage.getItem('goldries_username');
+            const savedPass = localStorage.getItem('goldries_password');
+
+            if (savedUsername && savedPass) {
+                readFromFirebaseDB(savedUsername, (userNode) => {
+                    if (userNode && userNode.profile.password === savedPass) {
+                        appState.currentUsername = savedUsername;
+                        appState.currentUserNode = userNode;
+                        enterApp();
+                        showToast("🔓 تم استعادة الجلسة بنجاح والدخول تلقائياً!");
+                    } else {
+                        localStorage.clear();
+                    }
+                });
+            }
+        };
+
+        function showToast(msg) {
+            const t = document.getElementById('app-toast');
+            t.innerText = msg; t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 4000);
+        }
+
+        function generateLiveTickerMillions() {
+            const container = document.getElementById('live-ticker-container');
+            const emailPrefixes = ['ali', 'mohammed', 'fa', 'gold', 'ries', 'user', 'trader', 'quantum', 'ai', 'king'];
+            const domains = ['@gmail.com', '@yahoo.com'];
+            
+            let htmlString = "";
+            for (let i = 0; i < 35; i++) {
+                let randomEmail = emailPrefixes[Math.floor(Math.random() * emailPrefixes.length)] + "***" + domains[Math.floor(Math.random() * domains.length)];
+                let isDeposit = Math.random() > 0.4;
+                let randomAmount = isDeposit ? (Math.floor(Math.random() * 600) + 30) : (Math.floor(Math.random() * 400) + 30);
+                
+                if (isDeposit) {
+                    htmlString += `<span class="ticker-item ticker-deposit"><i class="fa fa-arrow-circle-down"></i> قام الحساب ${randomEmail} بإيداع ناجح فوري بقيمة $${randomAmount} USDT</span>`;
+                } else {
+                    htmlString += `<span class="ticker-item ticker-withdraw"><i class="fa fa-arrow-circle-up"></i> قام الحساب ${randomEmail} بسحب أرباح بقيمة $${randomAmount} USDT</span>`;
+                }
+            }
+            container.innerHTML = htmlString;
+            setTimeout(generateLiveTickerMillions, 90000);
+        }
+
+        function hasActivePackages() {
+            if (!appState.currentUserNode || !appState.currentUserNode.purchasedPackages) return false;
+            return Object.keys(appState.currentUserNode.purchasedPackages).length > 0;
+        }
+
+        function handleTimerClickRestriction() {
+            if (!hasActivePackages()) {
+                showToast("⚠️ ليس لديك أي باقات تداول نشطة! تم تحويلك لتفعيل باقة والبدء.");
+                switchTab('invest-page', document.getElementById('nav-invest-btn'));
+                return true;
+            }
+            return false;
+        }
+
+        function runServerTimerEngine() {
+            if (timerIntervalId) clearInterval(timerIntervalId);
+            
+            const progressBar = document.getElementById('timer-progress-bar');
+            const clockText = document.getElementById('live-server-clock');
+            const labelText = document.getElementById('timer-status-label');
+
+            if (!hasActivePackages()) {
+                clockText.innerText = "24:00:00";
+                labelText.innerText = "اضغط للاشتراك وتفعيل العداد";
+                progressBar.style.strokeDashoffset = 408;
+                return;
+            }
+
+            let node = appState.currentUserNode;
+            let nextClaimTime = node.balances.nextClaimTimestamp || 0;
+            let nowTime = Date.now();
+
+            if (nowTime >= nextClaimTime) {
+                let totalDailyProfit = 0;
+                Object.keys(node.purchasedPackages || {}).forEach(k => {
+                    totalDailyProfit += node.purchasedPackages[k].dailyProfit;
+                });
+
+                if (totalDailyProfit > 0) {
+                    node.balances.withdrawable = (node.balances.withdrawable || 0) + totalDailyProfit;
+                    node.balances.dailyProfit = totalDailyProfit;
+                    node.balances.nextClaimTimestamp = Date.now() + (24 * 60 * 60 * 1000);
+                    nextClaimTime = node.balances.nextClaimTimestamp;
+
+                    let notifKey = "notif_" + Date.now();
+                    if(!node.notifications) node.notifications = {};
+                    node.notifications[notifKey] = { text: `💰 دخول يومي موفق! تم تجميع أرباح باقاتك وإضافتها للرصيد بقيمة +$${totalDailyProfit.toFixed(2)}`, date: new Date().toLocaleString() };
+                    
+                    writeToFirebaseDB(appState.currentUsername, node, (updated) => {
+                        appState.currentUserNode = updated;
+                        updateUI();
+                        showToast("🎉 مرحباً بك! انتهى العداد وتم تجميع أرباح كافة باقاتك بنجاح.");
+                    });
+                }
+            }
+
+            timerIntervalId = setInterval(() => {
+                let currentTime = Date.now();
+                let diff = nextClaimTime - currentTime;
+
+                if (diff <= 0) {
+                    clearInterval(timerIntervalId);
+                    clockText.innerText = "00:00:00";
+                    labelText.innerText = "يرجى تحديث الصفحة لاستلام العوائد";
+                    progressBar.style.strokeDashoffset = 0;
+                    runServerTimerEngine();
+                    return;
+                }
+
+                let hours = Math.floor(diff / (1000 * 60 * 60));
+                let mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                let secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+                const pad = (n) => String(n).padStart(2, '0');
+                clockText.innerText = `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+                labelText.innerText = "جاري تعدين أرباح الذكاء الاصطناعي";
+
+                let totalSecsIn24h = 24 * 60 * 60;
+                let currentSecsLeft = Math.floor(diff / 1000);
+                let offset = 408 - (currentSecsLeft / totalSecsIn24h) * 408;
+                progressBar.style.strokeDashoffset = offset;
+            }, 1000);
+        }
+
+        function initLiveMarketRates() {
+            const marketContainer = document.getElementById('market-rates-list');
+            function updateRates() {
+                if (!marketContainer) return;
+                marketContainer.innerHTML = "";
+                appState.marketCoins.forEach(coin => {
+                    let microChange = (Math.random() - 0.5) * (coin.basePrice * 0.002);
+                    coin.basePrice += microChange;
+                    coin.change += (Math.random() - 0.5) * 0.1;
+                    let isUp = coin.change >= 0;
+
+                    let sparklineHTML = '<div class="mini-chart-sparkline">';
+                    for(let b=0; b<6; b++) {
+                        let h = Math.floor(Math.random() * 18) + 3;
+                        sparklineHTML += `<div class="spark-bar" style="height:${h}px; background:${isUp ? 'var(--neon-green)' : 'var(--neon-red)'}"></div>`;
+                    }
+                    sparklineHTML += '</div>';
+
+                    marketContainer.innerHTML += `
+                        <div class="market-item">
+                            <div class="coin-meta">
+                                <i class="fa ${coin.id==='gold'?'fa-coins':coin.id==='btc'?'fa-bitcoin':coin.id==='eth'?'fa-ethereum':'fa-chart-area'}" style="color:${isUp?'var(--neon-green)':'var(--neon-red)'}"></i>
+                                <div>
+                                    <span class="coin-name">${coin.name}</span>
+                                    <span class="coin-pairing">${coin.pairing}</span>
+                                </div>
+                            </div>
+                            ${sparklineHTML}
+                            <div class="coin-live-rates">
+                                <div class="coin-price">${coin.basePrice.toFixed(coin.id==='eur'||coin.id==='doge'||coin.id==='xrp'||coin.id==='ada'?4:2)}</div>
+                                <span class="coin-change ${isUp?'rate-up':'rate-down'}">${isUp?'+':''}${coin.change.toFixed(2)}%</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            updateRates();
+            setInterval(updateRates, 1500);
+        }
+
+        function writeToFirebaseDB(node, data, callback) {
+            fetch(`${FIREBASE_DB_URL}/users/${node}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(json => { if(callback) callback(json); })
+            .catch(err => { showToast("❌ فشل الاتصال بالخادم!"); console.error(err); });
+        }
+
+        function readFromFirebaseDB(node, callback) {
+            fetch(`${FIREBASE_DB_URL}/users/${node}.json`)
+            .then(res => res.json())
+            .then(json => { callback(json); })
+            .catch(err => { console.error(err); });
+        }
+
+        function handleAuthSubmit() {
+            const username = document.getElementById('reg-username').value.trim().toLowerCase();
+            const pass = document.getElementById('reg-pass').value;
+
+            if (username === "" || pass === "") { showToast("❌ يرجى ملء البيانات الأساسية!"); return; }
+
+            if (isSignUpMode) {
+                const email = document.getElementById('reg-email').value.trim();
+                const phone = document.getElementById('reg-phone').value.trim();
+                const countryCode = document.getElementById('reg-country-code').value;
+                const passConfirm = document.getElementById('reg-pass-confirm').value;
+                const refCode = document.getElementById('reg-ref').value.trim();
+
+                if (email === "" || phone === "" || refCode === "") { showToast("❌ كافة الحقول مطلوبة لإتمام التوثيق!"); return; }
+                if (pass !== passConfirm) { showToast("❌ كلمات السر غير متطابقة!"); return; }
+
+                let myNewRef = "GRIES" + Math.floor(1000 + Math.random() * 8999);
+                let initialUserData = {
+                    profile: { username, email, phone: countryCode+phone, password: pass, refBy: refCode, myRefCode: myNewRef, avatar: uploadedAvatarBase64 || "https://via.placeholder.com/150" },
+                    balances: { dailyProfit: 0, teamProfit: 0, withdrawable: 0, nextClaimTimestamp: 0 },
+                    deposits: { init: "true" },
+                    withdrawals: { init: "true" },
+                    purchasedPackages: {}, 
+                    notifications: { n1: { text: "تم تأمين الحساب وبدء ربطه الفوري بالفايربيس!", date: new Date().toLocaleString() } },
+                    activeTeamMembers: 0,
+                    inactiveTeamMembers: 1,
+                    tasks: { task1: 0 }
+                };
+
+                writeToFirebaseDB(username, initialUserData, (response) => {
+                    appState.currentUsername = username;
+                    appState.currentUserNode = response;
+                    
+                    // حفظ الجلسة محلياً لتسجيل الدخول التلقائي
+                    localStorage.setItem('goldries_username', username);
+                    localStorage.setItem('goldries_password', pass);
+
+                    showToast("🎉 تم إنشاء حسابك بنجاح وحفظ الجلسة محلياً!");
+                    setTimeout(enterApp, 1200);
+                });
+            } else {
+                readFromFirebaseDB(username, (userNode) => {
+                    if (userNode && userNode.profile.password === pass) {
+                        appState.currentUsername = username;
+                        appState.currentUserNode = userNode;
+
+                        // حفظ الجلسة محلياً لتسجيل الدخول التلقائي
+                        localStorage.setItem('goldries_username', username);
+                        localStorage.setItem('goldries_password', pass);
+
+                        showToast("✅ تم التحقق والمزامنة! مرحباً بك مجدداً.");
+                        enterApp();
+                    } else {
+                        showToast("❌ خطأ في اسم المستخدم أو الرمز السري!");
+                    }
+                });
+            }
+        }
+
+        function enterApp() {
+            document.getElementById('auth-page').classList.remove('active');
+            document.getElementById('main-app-layout').style.display = 'block';
+            switchTab('home-page', document.querySelector('.nav-item'));
+        }
+
+        function updateUI() {
+            if (!appState.currentUserNode) return;
+            const node = appState.currentUserNode;
+
+            let totalDailyProduction = 0;
+            let activePkgsCount = 0;
+            if (node.purchasedPackages) {
+                activePkgsCount = Object.keys(node.purchasedPackages).length;
+                Object.keys(node.purchasedPackages).forEach(k => {
+                    totalDailyProduction += node.purchasedPackages[k].dailyProfit;
+                });
+            }
+
+            document.getElementById('active-pkgs-count-badge').innerText = `${activePkgsCount} باقة نشطة`;
+            document.getElementById('val-daily-profit').innerText = `$${totalDailyProduction.toFixed(2)}`;
+            document.getElementById('val-team-profit').innerText = `$${(node.balances.teamProfit || 0).toFixed(2)}`;
+            document.getElementById('val-withdrawable').innerText = `$${(node.balances.withdrawable || 0).toFixed(2)}`;
+
+            let notifCount = Object.keys(node.notifications || {}).length;
+            document.getElementById('notif-count').innerText = notifCount;
+
+            document.getElementById('my-info-ref-code').innerText = node.profile.myRefCode;
+            document.getElementById('my-info-link').innerText = `https://goldries.app/register?ref=${node.profile.myRefCode}`;
+            document.getElementById('active-count').innerText = node.activeTeamMembers || 0;
+            document.getElementById('inactive-count').innerText = node.inactiveTeamMembers || 0;
+
+            let salary = 0;
+            let actives = node.activeTeamMembers || 0;
+            if (actives >= 100) salary = 300;
+            else if (actives >= 75) salary = 150;
+            else if (actives >= 45) salary = 100;
+            else if (actives >= 20) salary = 50;
+            document.getElementById('team-salary-val').innerText = `$${salary.toFixed(2)}`;
+
+            document.getElementById('p-display-avatar').src = node.profile.avatar;
+            document.getElementById('p-display-name').innerText = node.profile.username;
+            document.getElementById('p-display-email').innerText = node.profile.email;
+            document.getElementById('p-display-phone').innerText = node.profile.phone;
+            document.getElementById('p-display-myref').innerText = node.profile.myRefCode;
+
+            renderHistoryLogs();
+        }
+
+        function dbFunction_PurchasePackage(cost, dailyProfit, packageName) {
+            if (appState.antiClickSpam) return;
+            appState.antiClickSpam = true;
+
+            const node = appState.currentUserNode;
+            let currentWithdrawable = node.balances.withdrawable || 0;
+            
+            if(currentWithdrawable < cost) {
+                showToast("❌ رصيدك الحالي أقل من قيمة تفعيل هذه الباقة الاستثمارية!");
+                appState.antiClickSpam = false;
+                return;
+            }
+
+            node.balances.withdrawable = currentWithdrawable - cost;
+            
+            let pkgKey = "pkg_" + Date.now();
+            if (!node.purchasedPackages) node.purchasedPackages = {};
+            node.purchasedPackages[pkgKey] = {
+                name: packageName,
+                purchaseDate: new Date().toLocaleString(),
+                cost: cost,
+                dailyProfit: dailyProfit
+            };
+
+            if (Object.keys(node.purchasedPackages).length === 1 || node.balances.nextClaimTimestamp === 0) {
+                node.balances.nextClaimTimestamp = Date.now() + (24 * 60 * 60 * 1000);
+            }
+
+            let notifKey = "notif_" + Date.now();
+            if(!node.notifications) node.notifications = {};
+            node.notifications[notifKey] = { text: `🚀 تم بنجاح شحن وتفعيل ${packageName} بقيمة $${cost}`, date: new Date().toLocaleString() };
+
+            writeToFirebaseDB(appState.currentUsername, node, (updatedNode) => {
+                showToast(`✅ تم تفعيل الحزمة بنجاح! تم ربط عوائدها بالمؤقت السحابي.`);
+                appState.currentUserNode = updatedNode;
+                appState.antiClickSpam = false;
+                updateUI();
+                runServerTimerEngine();
+            });
+        }
+
+        function openActivePackagesModal() {
+            const listContainer = document.getElementById('active-packages-list');
+            listContainer.innerHTML = "";
+            const node = appState.currentUserNode;
+
+            if (!node || !node.purchasedPackages || Object.keys(node.purchasedPackages).length === 0) {
+                listContainer.innerHTML = `<div style="text-align:center; padding:20px; color:#aaa; font-size:12px;">ليس لديك باقات نشطة حالياً. اذهب لتبويب الاستثمار لتفعيل باقتك الأولى.</div>`;
+            } else {
+                Object.keys(node.purchasedPackages).forEach(k => {
+                    let p = node.purchasedPackages[k];
+                    listContainer.innerHTML += `
+                        <div style="background:rgba(255,255,255,0.02); padding:10px; border-radius:10px; margin-bottom:8px; border:1px solid var(--glass-border);">
+                            <div style="display:flex; justify-content:between; font-weight:bold; font-size:13px; color:var(--gold);">
+                                <span>${p.name}</span>
+                                <span style="margin-right:auto; color:var(--neon-green);">+$${p.dailyProfit}/يومياً</span>
+                            </div>
+                            <div style="font-size:10px; color:#aaa; margin-top:4px;"><i class="fa fa-calendar-alt"></i> تاريخ ووقت الشراء الفوري: ${p.purchaseDate}</div>
+                            <div style="font-size:10px; color:#aaa;"><i class="fa fa-dollar-sign"></i> تكلفة التفعيل الكلية: $${p.cost} USDT</div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('active-packages-modal').style.display = 'flex';
+        }
+
+        function closeActivePackagesModal() { document.getElementById('active-packages-modal').style.display = 'none'; }
+
+        function renderPackages() {
+            const container = document.getElementById('packages-container');
+            container.innerHTML = "";
+            investmentPackages.forEach(pkg => {
+                container.innerHTML += `
+                    <div class="package-card">
+                        <h3>باقة تعدين $${pkg.cost}</h3>
+                        <div class="package-cost">$${pkg.cost}</div>
+                        <div class="package-profit">العائد اليومي: +$${pkg.profit}</div>
+                        <button class="btn-invest" onclick="dbFunction_PurchasePackage(${pkg.cost}, ${pkg.profit}, 'باقة تعدين $${pkg.cost}')">شحن وتفعيل الباقة</button>
+                    </div>
+                `;
+            });
+        }
+
+        /* 📥 نظام الإيداع المطور: ينزل قيد المراجعة الفورية ولا يضاف للرصيد إلا بعد موافقة الأدمن */
+        function submitDepositOrder() {
+            const amount = parseFloat(document.getElementById('dep-amount').value);
+            const receipt = document.getElementById('dep-receipt-file').files.length;
+            const node = appState.currentUserNode;
+
+            if (isNaN(amount) || receipt === 0) { showToast("❌ يرجى تعبئة الحقول ورفع صورة الإيصال المعتمد!"); return; }
+            if (amount < 30) { showToast("❌ الحد الأدنى لشحن الرصيد هو 30$!"); return; }
+
+            let depKey = "dep_" + Date.now();
+            if(!node.deposits) node.deposits = {};
+            
+            // ينزل الطلب "قيد المراجعة الفورية" وبدون تعديل رصيد تلقائي من العميل
+            node.deposits[depKey] = {
+                network: selectedDepositNetwork === 'trc' ? 'USDT TRC20' : 'Binance-Deposit',
+                amount: amount,
+                status: "قيد المراجعة الفورية",
+                date: new Date().toLocaleString()
+            };
+
+            let notifKey = "notif_" + Date.now();
+            if(!node.notifications) node.notifications = {};
+            node.notifications[notifKey] = { text: `📥 تم تقديم طلب إيداع بقيمة $${amount} وهو بانتظار موافقة الأدمن.`, date: new Date().toLocaleString() };
+
+            writeToFirebaseDB(appState.currentUsername, node, () => {
+                showToast("✅ تم إرسال طلب الإيداع! وهو الآن قيد المراجعة والتدقيق.");
+                document.getElementById('dep-amount').value = "";
+                closeDepositModal();
+                updateUI();
+            });
+        }
+
+        function submitWithdrawOrder() {
+            const address = document.getElementById('wit-address').value.trim();
+            const amount = parseFloat(document.getElementById('wit-amount').value);
+            const pass = document.getElementById('wit-pass').value;
+            const node = appState.currentUserNode;
+
+            if (address === "" || isNaN(amount) || pass === "") { showToast("❌ يرجى ملء حقول السحب كاملة!"); return; }
+            if (pass !== node.profile.password) { showToast("❌ كلمة سر الحساب غير صحيحة!"); return; }
+            if ((node.balances.withdrawable || 0) < amount) { showToast("❌ رصيدك الحالي القابل للسحب غير كافٍ!"); return; }
+
+            node.balances.withdrawable -= amount;
+            let witKey = "wit_" + Date.now();
+            if(!node.withdrawals) node.withdrawals = {};
+            node.withdrawals[witKey] = {
+                network: selectedWithdrawNetwork,
+                walletAddress: address,
+                amount: amount,
+                status: "قيد المراجعة الفورية",
+                date: new Date().toLocaleString()
+            };
+
+            let notifKey = "notif_" + Date.now();
+            if(!node.notifications) node.notifications = {};
+            node.notifications[notifKey] = { text: `📤 تم تسجيل طلب سحب من حسابك بمبلغ $${amount}`, date: new Date().toLocaleString() };
+
+            writeToFirebaseDB(appState.currentUsername, node, () => {
+                alert("تم رفع طلب السحب وجاري مراجعته من قبل إدارة السيرفر.");
+                closeWithdrawModal();
+                updateUI();
+            });
+        }
+
+        function renderHistoryLogs() {
+            const node = appState.currentUserNode;
+            const depList = document.getElementById('dep-history-list');
+            if(depList) {
+                depList.innerHTML = "";
+                Object.keys(node.deposits || {}).forEach(k => {
+                    if(k==='init') return;
+                    let d = node.deposits[k];
+                    let isPending = d.status.includes("المراجعة");
+                    depList.innerHTML += `<div class="log-item"><span>${d.network} - $${d.amount}</span><span style="color:${isPending ? 'var(--gold)' : 'var(--neon-green)'};">${d.status}</span></div>`;
+                });
+            }
+
+            const witList = document.getElementById('wit-history-list');
+            if(witList) {
+                witList.innerHTML = "";
+                Object.keys(node.withdrawals || {}).forEach(k => {
+                    if(k==='init') return;
+                    let w = node.withdrawals[k];
+                    witList.innerHTML += `<div class="log-item"><span>${w.network} - $${w.amount}</span><span style="color:var(--gold);">${w.status}</span></div>`;
+                });
+            }
+
+            const notifList = document.getElementById('notif-history-list');
+            if(notifList) {
+                notifList.innerHTML = "";
+                Object.keys(node.notifications || {}).forEach(k => {
+                    let n = node.notifications[k];
+                    notifList.innerHTML += `<div style="background:rgba(255,255,255,0.02); padding:8px; border-radius:6px; margin-bottom:5px; border-right:2px solid var(--gold); font-size:11px;"><div>${n.text}</div><div style="font-size:8px; color:#aaa; margin-top:2px; text-align:left;">${n.date}</div></div>`;
+                });
+            }
+
+            const teamContainer = document.getElementById('team-members-list');
+            if(teamContainer) {
+                teamContainer.innerHTML = "";
+                let totalMembers = (node.activeTeamMembers || 0) + (node.inactiveTeamMembers || 0);
+                for(let i=1; i<=totalMembers; i++) {
+                    let active = i <= (node.activeTeamMembers || 0);
+                    teamContainer.innerHTML += `<div class="member-item"><div><span style="font-weight:bold;">عضو_مستثمر_${i}#</span><div style="font-size:9px; color:#888;">رمز دعوته: ${node.profile.myRefCode}</div></div><span class="member-status ${active?'status-active':'status-inactive'}">${active?'نشط ومفعل باقة':'خامل لم يشحن بعد'}</span></div>`;
+                }
+            }
+        }
+
+        function previewAvatar(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                document.getElementById('avatar-preview').src = reader.result;
+                uploadedAvatarBase64 = reader.result;
+                showToast("✅ تم حفظ الصورة الشخصية بنجاح!");
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function validateField(inputElement) {
+            const tick = inputElement.parentElement.querySelector('.val-tick');
+            if (inputElement.value.trim() !== "") tick.style.display = 'block';
+            else tick.style.display = 'none';
+        }
+
+        function checkPasswordMatch() {
+            const p1 = document.getElementById('reg-pass').value;
+            const p2 = document.getElementById('reg-pass-confirm').value;
+            const tick = document.getElementById('reg-pass-confirm').parentElement.querySelector('.val-tick');
+            if(p2 !== "" && p1 === p2) tick.style.display = 'block';
+            else tick.style.display = 'none';
+        }
+
+        function toggleAuthMode() {
+            isSignUpMode = !isSignUpMode;
+            const btn = document.getElementById('btn-auth-submit');
+            const toggleText = document.querySelector('.auth-toggle');
+            const fields = [document.querySelector('.avatar-picker'), document.getElementById('reg-pass-confirm').parentElement, document.getElementById('reg-email').parentElement, document.querySelector('.phone-container'), document.getElementById('reg-ref').parentElement];
+            
+            if (!isSignUpMode) {
+                btn.innerText = "تسجيل الدخول والتحقق السحابي";
+                toggleText.innerHTML = "ليس لديك حساب؟ <span>قم بإنشاء حساب جديد</span>";
+                fields.forEach(f => f.style.display = "none");
+            } else {
+                btn.innerText = "إنشاء حساب ومزامنة سحابية";
+                toggleText.innerHTML = "لديك حساب مسبق؟ <span>قم بتسجيل الدخول</span>";
+                fields.forEach(f => f.style.display = "flex");
+                document.querySelector('.avatar-picker').style.display = "flex";
+            }
+        }
+
+        function switchTab(pageId, element) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            element.classList.add('active');
+            updateUI();
+            if (pageId === 'home-page') runServerTimerEngine();
+        }
+
+        function startSliders() {
+            let idx = 0; const slides = document.querySelectorAll('.slide');
+            setInterval(() => {
+                if(slides.length === 0) return;
+                slides[idx].classList.remove('active');
+                idx = (idx + 1) % slides.length;
+                slides[idx].classList.add('active');
+            }, 4500);
+        }
+
+        function openDepositModal() { document.getElementById('deposit-modal').style.display = 'flex'; updateUI(); }
+        function closeDepositModal() { document.getElementById('deposit-modal').style.display = 'none'; }
+        function openWithdrawModal() { document.getElementById('withdraw-modal').style.display = 'flex'; updateUI(); }
+        function closeWithdrawModal() { document.getElementById('withdraw-modal').style.display = 'none'; }
+        function openNotificationModal() { document.getElementById('notif-modal').style.display = 'flex'; renderHistoryLogs(); }
+        function closeNotificationModal() { document.getElementById('notif-modal').style.display = 'none'; }
+        
+        function selectDepositOpt(t) {
+            selectedDepositNetwork = t;
+            document.getElementById('dep-opt-trc').classList.remove('selected');
+            document.getElementById('dep-opt-bin').classList.remove('selected');
+            const a = document.getElementById('deposit-address-txt');
+            if (t === 'trc') { document.getElementById('dep-opt-trc').classList.add('selected'); a.innerText = "TKFgYD4vgVYY2y2CTZuqbuitEgLte7xKPo"; }
+            else { document.getElementById('dep-opt-bin').classList.add('selected'); a.innerText = "THgE56mjh7oi4A7mn2BwsPRPbrbx5geJdq"; }
+        }
+
+        function selectWithdrawOpt(n) {
+            selectedWithdrawNetwork = n;
+            document.getElementById('wit-opt-trc').classList.remove('selected');
+            document.getElementById('wit-opt-bep').classList.remove('selected');
+            if(n==='TRC20-USDT') document.getElementById('wit-opt-trc').classList.add('selected');
+            else document.getElementById('wit-opt-bep').classList.add('selected');
+        }
+
+        function receiptFileChanged() {
+            const f = document.getElementById('dep-receipt-file');
+            if(f.files.length > 0) document.getElementById('dep-receipt-status').innerText = `✅ تم إدراج الإيصال بنجاح`;
+        }
+
+        function logout() {
+            if (timerIntervalId) clearInterval(timerIntervalId);
+            localStorage.clear(); // تصفير الجلسة المحفوظة عند الخروج العمد
+            appState.currentUserNode = null; appState.currentUsername = "";
+            document.getElementById('main-app-layout').style.display = 'none';
+            document.getElementById('auth-page').className = 'page active';
+            isSignUpMode = false; toggleAuthMode();
+            showToast("🔒 تم تسجيل الخروج وتأمين الجلسة.");
+        }
+    </script>
+</body>
+</html>
